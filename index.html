@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>多普勒效应虚拟实验</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 标题栏 -->
+        <header class="header">
+            <h1>🔊 多普勒效应虚拟实验</h1>
+            <div class="header-actions">
+                <button id="saveBtn" class="btn btn-secondary" title="保存当前配置">
+                    💾 保存场景
+                </button>
+                <button id="loadBtn" class="btn btn-secondary" title="加载已保存的配置">
+                    📂 加载场景
+                </button>
+                <button id="helpBtn" class="btn btn-info" title="查看操作指南">
+                    ❓ 帮助
+                </button>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 左侧控制面板 -->
+            <aside class="control-panel">
+                <!-- 播放控制 -->
+                <div class="control-section">
+                    <h3>▶️ 播放控制</h3>
+                    <div class="play-controls">
+                        <button id="playPauseBtn" class="btn btn-primary btn-large">
+                            ⏸️ 暂停
+                        </button>
+                        <button id="resetBtn" class="btn btn-warning">
+                            🔄 重置
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 声源参数 -->
+                <div class="control-section">
+                    <h3>🔊 声源参数</h3>
+                    <div class="input-group">
+                        <label for="sourceFreq">
+                            频率: <span id="sourceFreqValue">440</span> Hz
+                        </label>
+                        <input type="range" id="sourceFreq" min="20" max="20000" value="440" step="1">
+                        <div class="range-labels">
+                            <span>20Hz</span>
+                            <span>20kHz</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="sourceSpeed">
+                            速度: <span id="sourceSpeedValue">0</span> m/s
+                        </label>
+                        <input type="range" id="sourceSpeed" min="0" max="340" value="0" step="0.1">
+                        <div class="range-labels">
+                            <span>0</span>
+                            <span>340</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="sourceDirection">运动方向</label>
+                        <div class="direction-control">
+                            <input type="range" id="sourceDirection" min="0" max="360" value="0" step="1">
+                            <div class="direction-display" id="sourceDirectionDisplay">→</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 观察者参数 -->
+                <div class="control-section">
+                    <h3>👂 观察者参数</h3>
+                    <div class="input-group">
+                        <label for="observerSpeed">
+                            速度: <span id="observerSpeedValue">0</span> m/s
+                        </label>
+                        <input type="range" id="observerSpeed" min="0" max="340" value="0" step="0.1">
+                        <div class="range-labels">
+                            <span>0</span>
+                            <span>340</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="observerDirection">运动方向</label>
+                        <div class="direction-control">
+                            <input type="range" id="observerDirection" min="0" max="360" value="180" step="1">
+                            <div class="direction-display" id="observerDirectionDisplay">←</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 环境参数 -->
+                <div class="control-section">
+                    <h3>🌍 环境参数</h3>
+                    <div class="input-group">
+                        <label for="soundSpeed">
+                            声速: <span id="soundSpeedValue">340</span> m/s
+                        </label>
+                        <input type="range" id="soundSpeed" min="200" max="400" value="340" step="1">
+                        <div class="range-labels">
+                            <span>200</span>
+                            <span>400</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 预设场景 -->
+                <div class="control-section">
+                    <h3>📋 预设场景</h3>
+                    <div class="preset-buttons">
+                        <button class="btn btn-preset" data-preset="approach">接近</button>
+                        <button class="btn btn-preset" data-preset="recede">远离</button>
+                        <button class="btn btn-preset" data-preset="passby">经过</button>
+                        <button class="btn btn-preset" data-preset="static">静止</button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- 中间可视化区域 -->
+            <section class="visualization-area">
+                <!-- 模拟画布 -->
+                <div class="canvas-container">
+                    <canvas id="simulationCanvas"></canvas>
+                    <div class="canvas-overlay">
+                        <div class="legend">
+                            <div class="legend-item">
+                                <span class="legend-color source"></span>
+                                <span>声源</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color observer"></span>
+                                <span>观察者</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color wave"></span>
+                                <span>声波</span>
+                            </div>
+                        </div>
+                        <div class="canvas-hint">
+                            💡 拖拽移动声源和观察者
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 波形显示 -->
+                <div class="waveform-container">
+                    <h3>📊 波形对比</h3>
+                    <canvas id="waveformCanvas"></canvas>
+                    <div class="waveform-legend">
+                        <div class="waveform-legend-item">
+                            <span class="waveform-color source-wave"></span>
+                            <span>原始波形</span>
+                        </div>
+                        <div class="waveform-legend-item">
+                            <span class="waveform-color observed-wave"></span>
+                            <span>观察波形</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 右侧数据面板 -->
+            <aside class="data-panel">
+                <!-- 实时数据 -->
+                <div class="data-section">
+                    <h3>📈 实时数据</h3>
+                    <div class="data-grid">
+                        <div class="data-item">
+                            <span class="data-label">原始频率</span>
+                            <span class="data-value" id="dataSourceFreq">440 Hz</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">观察频率</span>
+                            <span class="data-value highlight" id="dataObservedFreq">440 Hz</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">频率变化</span>
+                            <span class="data-value" id="dataFreqChange">0%</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">声源速度</span>
+                            <span class="data-value" id="dataSourceVel">0 m/s →</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">观察者速度</span>
+                            <span class="data-value" id="dataObserverVel">0 m/s ←</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">相对速度</span>
+                            <span class="data-value" id="dataRelativeVel">0 m/s</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">两者距离</span>
+                            <span class="data-value" id="dataDistance">100 m</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 状态指示器 -->
+                <div class="data-section">
+                    <h3>🎯 运动状态</h3>
+                    <div class="status-indicator" id="motionStatus">
+                        <div class="status-icon">⏸️</div>
+                        <div class="status-text">静止状态</div>
+                    </div>
+                    <div class="doppler-effect-visual" id="dopplerVisual">
+                        <div class="effect-bar">
+                            <div class="effect-marker" id="effectMarker"></div>
+                        </div>
+                        <div class="effect-labels">
+                            <span>蓝移</span>
+                            <span>无偏移</span>
+                            <span>红移</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 实验原理 -->
+                <div class="data-section collapsible">
+                    <h3 class="collapsible-header">
+                        📚 实验原理
+                        <span class="toggle-icon">▼</span>
+                    </h3>
+                    <div class="collapsible-content">
+                        <div class="principle-content">
+                            <h4>多普勒效应</h4>
+                            <p>当声源与观察者之间存在相对运动时，观察者接收到的声波频率会发生变化的现象。</p>
+                            
+                            <h4>计算公式</h4>
+                            <div class="formula">
+                                f' = f × (v + v<sub>o</sub>) / (v - v<sub>s</sub>)
+                            </div>
+                            <ul class="formula-vars">
+                                <li><strong>f'</strong> - 观察频率</li>
+                                <li><strong>f</strong> - 声源频率</li>
+                                <li><strong>v</strong> - 声速</li>
+                                <li><strong>v<sub>o</sub></strong> - 观察者速度（朝向声源为正）</li>
+                                <li><strong>v<sub>s</sub></strong> - 声源速度（朝向观察者为正）</li>
+                            </ul>
+
+                            <h4>现象解释</h4>
+                            <ul>
+                                <li><strong>接近时：</strong>频率升高（蓝移）</li>
+                                <li><strong>远离时：</strong>频率降低（红移）</li>
+                                <li><strong>垂直运动时：</strong>频率瞬时不变</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 操作指南 -->
+                <div class="data-section collapsible">
+                    <h3 class="collapsible-header">
+                        📖 操作指南
+                        <span class="toggle-icon">▼</span>
+                    </h3>
+                    <div class="collapsible-content">
+                        <div class="guide-content">
+                            <h4>基本操作</h4>
+                            <ol>
+                                <li>拖拽画布中的声源（🔊）和观察者（👂）调整位置</li>
+                                <li>使用滑块调节频率、速度等参数</li>
+                                <li>观察波形变化和实时数据更新</li>
+                                <li>点击预设按钮快速切换场景</li>
+                            </ol>
+
+                            <h4>控制面板</h4>
+                            <ul>
+                                <li><strong>频率滑块：</strong>调节声源频率（20-20000Hz）</li>
+                                <li><strong>速度滑块：</strong>控制运动速度（0-340m/s）</li>
+                                <li><strong>方向滑块：</strong>设置运动方向（0-360°）</li>
+                            </ul>
+
+                            <h4>演示建议</h4>
+                            <ul>
+                                <li>尝试"接近"预设观察频率升高</li>
+                                <li>尝试"远离"预设观察频率降低</li>
+                                <li>调整声速观察传播效果变化</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <!-- 帮助弹窗 -->
+        <div class="modal" id="helpModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>操作指南</h2>
+                    <button class="modal-close" id="closeModal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="help-section">
+                        <h3>🎮 快速开始</h3>
+                        <p>本实验模拟声源与观察者相对运动时的多普勒效应现象。</p>
+                    </div>
+                    <div class="help-section">
+                        <h3>🖱️ 交互方式</h3>
+                        <ul>
+                            <li><strong>拖拽移动：</strong>直接拖拽声源或观察者图标</li>
+                            <li><strong>参数调节：</strong>使用左侧滑块精确控制</li>
+                            <li><strong>预设场景：</strong>点击预设按钮快速切换</li>
+                        </ul>
+                    </div>
+                    <div class="help-section">
+                        <h3>📊 数据解读</h3>
+                        <ul>
+                            <li><strong>观察频率：</strong>高于原始频率表示接近，低于表示远离</li>
+                            <li><strong>波形图：</strong>上方为原始波形，下方为观察波形</li>
+                            <li><strong>声波圆环：</strong>密表示高频，疏表示低频</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
